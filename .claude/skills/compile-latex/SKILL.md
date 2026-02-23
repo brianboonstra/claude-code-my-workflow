@@ -1,30 +1,32 @@
 ---
 name: compile-latex
-description: Compile a Beamer LaTeX slide deck with XeLaTeX (3 passes + bibtex). Use when compiling lecture slides.
+description: Compile a LaTeX slide deck with XeLaTeX (3 passes + bibtex). Use when compiling lecture slides.
 argument-hint: "[filename without .tex extension]"
 allowed-tools: ["Read", "Bash", "Glob"]
 ---
 
-# Compile Beamer LaTeX Slides
+# Compile LaTeX Slides
 
-Compile a Beamer slide deck using XeLaTeX with full citation resolution.
+Compile a slide deck using XeLaTeX with full citation resolution.
 
 ## Steps
 
-1. **Navigate to Slides/ directory** and compile with 3-pass sequence:
+1. **Navigate to tex/ directory** and compile with 3-pass sequence:
 
 ```bash
-cd Slides
-TEXINPUTS=../Preambles:$TEXINPUTS xelatex -interaction=nonstopmode $ARGUMENTS.tex
+cd tex
+# Preamble (FINM33150StandardPreamble.tex) lives in tex/ — no TEXINPUTS needed
+# Bibliography (Bibliography_base.bib) lives at repo root — BIBINPUTS points up one level
+xelatex -interaction=nonstopmode $ARGUMENTS.tex
 BIBINPUTS=..:$BIBINPUTS bibtex $ARGUMENTS
-TEXINPUTS=../Preambles:$TEXINPUTS xelatex -interaction=nonstopmode $ARGUMENTS.tex
-TEXINPUTS=../Preambles:$TEXINPUTS xelatex -interaction=nonstopmode $ARGUMENTS.tex
+xelatex -interaction=nonstopmode $ARGUMENTS.tex
+xelatex -interaction=nonstopmode $ARGUMENTS.tex
 ```
 
 **Alternative (latexmk):**
 ```bash
-cd Slides
-TEXINPUTS=../Preambles:$TEXINPUTS BIBINPUTS=..:$BIBINPUTS latexmk -xelatex -interaction=nonstopmode $ARGUMENTS.tex
+cd tex
+BIBINPUTS=..:$BIBINPUTS latexmk -xelatex -interaction=nonstopmode $ARGUMENTS.tex
 ```
 
 2. **Check for warnings:**
@@ -34,7 +36,7 @@ TEXINPUTS=../Preambles:$TEXINPUTS BIBINPUTS=..:$BIBINPUTS latexmk -xelatex -inte
 
 3. **Open the PDF** for visual verification:
    ```bash
-   open Slides/$ARGUMENTS.pdf
+   open tex/$ARGUMENTS.pdf
    ```
 
 4. **Report results:**
@@ -51,5 +53,5 @@ TEXINPUTS=../Preambles:$TEXINPUTS BIBINPUTS=..:$BIBINPUTS latexmk -xelatex -inte
 
 ## Important
 - **Always use XeLaTeX**, never pdflatex
-- **TEXINPUTS** is required: your Beamer theme lives in `Preambles/`
-- **BIBINPUTS** is required: your `.bib` file lives in the repo root
+- **No TEXINPUTS needed**: `FINM33150StandardPreamble.tex` is in `tex/` alongside the source files
+- **BIBINPUTS is required**: `Bibliography_base.bib` lives at repo root (one level up from `tex/`)

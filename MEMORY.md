@@ -70,3 +70,23 @@ When a mistake is corrected, append a `[LEARN:category]` entry below.
 [LEARN:meta] Dogfooding principles must be enforced: plan-first, spec-then-plan, quality gates, session logs → we follow our own guide.
 
 [LEARN:meta] Template development work (building infrastructure, docs) doesn't create session logs in quality_reports/ → those are for user work (slides, analysis), not meta-work. Keeps template clean for users who fork.
+
+## FINM 33150 Project Setup (University of Chicago)
+
+[LEARN:latex] LaTeX compilation: run from `tex/` directory with plain `xelatex` — no TEXINPUTS needed because `FINM33150StandardPreamble.tex` is in `tex/` alongside all source files. BIBINPUTS=..:$BIBINPUTS for bibliography at repo root.
+
+[LEARN:latex] FINM33150 uses amsart (NOT beamer) in a custom slide mode. Key signal: `\def\FINMIsSlides{1}` before `\input{FINM33150StandardPreamble}` triggers 5in×4in slide layout. Without the define, it compiles as 8.5×11in article.
+
+[LEARN:latex] Key preamble macros: `\Section`/`\Subsection`/`\nextframe` handle slide pagination; `\Expectation{X}` = 𝔼[X]; `\indicator` = 𝟙; `\vect{x}` = bold vector; `\defn{term}` = red italic definition; `\beq`/`\eeq` = equation shorthand.
+
+[LEARN:python] Python environment for FINM 33150: conda env at `/Users/brian/6qts`. Run with `conda run -n 6qts jupyter nbconvert ...`. API keys/secrets via `BrianBoonstraPrivateKeys` dict from `~/python_startup_config.py` — never hardcode.
+
+[LEARN:notebooks] Two notebook populations with different standards: (1) `tex/nb_tex_graphics/` = new course graphics, Tier 1 publication quality, run top-to-bottom; (2) `nb_qts_llm/` = ~51 legacy research notebooks, health-checked with `/nb-health`, some deprecated due to vendor API changes.
+
+[LEARN:finance] Quant finance pitfalls to always check: look-ahead bias (signals use future data), Sharpe annualization (×sqrt(252) not ×252 for daily), return convention must be stated (arithmetic vs log), survivorship bias when filtering to current constituents.
+
+[LEARN:colors] FINM 33150 neutral academic color palette: navy=#1f4e79, gold=#c9a84c, gray=#525252, green=#15803d, red=#b91c1c. Used in both R (theme_finm) and Python matplotlib rcParams.
+
+[LEARN:latex] quality_score.py gives FALSE POSITIVES for FINM33150 .tex files — it flags long prose lines as "potential overfull hbox in frame" but the files use amsart with long paragraphs (not standard Beamer \begin{frame}). Use actual xelatex compilation log as authoritative: Lecture 1 compiled cleanly with only 6 minor overfull hbox. quality_score.py needs calibration for amsart prose style (future task).
+
+[LEARN:latex] Reliable verification for FINM33150 .tex files: (1) `xelatex` compiles without fatal errors, (2) grep log for Overfull count (≤10 minor is acceptable for prose slides), (3) grep log for `undefined` (must be 0). Do NOT use quality_score.py score as blocking gate until it's calibrated for this project's style.

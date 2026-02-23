@@ -1,8 +1,9 @@
 ---
 paths:
-  - "Slides/**/*.tex"
+  - "tex/**/*.tex"
   - "Quarto/**/*.qmd"
   - "scripts/**/*.R"
+  - "tex/nb_tex_graphics/**/*.ipynb"
 ---
 
 # Quality Gates & Scoring Rubrics
@@ -32,18 +33,35 @@ paths:
 | Severity | Issue | Deduction |
 |----------|-------|-----------|
 | Critical | Syntax errors | -100 |
-| Critical | Domain-specific bugs | -30 |
+| Critical | Domain-specific bugs (look-ahead, survivorship bias) | -30 |
 | Critical | Hardcoded absolute paths | -20 |
 | Major | Missing set.seed() | -10 |
 | Major | Missing figure generation | -5 |
 
-## Beamer Slides (.tex)
+## LaTeX Slides (.tex in tex/)
 
 | Severity | Issue | Deduction |
 |----------|-------|-----------|
 | Critical | XeLaTeX compilation failure | -100 |
 | Critical | Undefined citation | -15 |
 | Critical | Overfull hbox > 10pt | -10 |
+
+## Jupyter Notebooks (.ipynb in tex/nb_tex_graphics/)
+
+**Tier 1 — course graphics notebooks (publication quality):**
+
+| Severity | Issue | Deduction |
+|----------|-------|-----------|
+| Critical | Kernel / execution error | -100 |
+| Critical | Hardcoded API key or secret in code | -50 |
+| Critical | Hardcoded absolute path | -20 |
+| Major | Non-idempotent: re-run changes results | -15 |
+| Major | Figure not saved to disk (only displayed inline) | -10 |
+| Major | Missing top-to-bottom execution (cells depend on manual state) | -10 |
+| Minor | No markdown docstring explaining notebook purpose | -5 |
+| Minor | Output cells missing (notebook not been executed) | -3 |
+
+**Note:** `nb_qts_llm/` notebooks are assessed by `/nb-health` (health/deprecation), not this rubric.
 
 ## Enforcement
 
@@ -56,12 +74,12 @@ paths:
 Generated **only at merge time**. Use `templates/quality-report.md` for format.
 Save to `quality_reports/merges/YYYY-MM-DD_[branch-name].md`.
 
-## Tolerance Thresholds (Research)
-
-<!-- Customize for your domain -->
+## Tolerance Thresholds (Quantitative Finance)
 
 | Quantity | Tolerance | Rationale |
 |----------|-----------|-----------|
-| Point estimates | [e.g., 1e-6] | [Numerical precision] |
-| Standard errors | [e.g., 1e-4] | [MC variability] |
-| Coverage rates | [e.g., +/- 0.01] | [MC with B reps] |
+| Signal correlations | 1e-6 | Floating-point precision in factor models |
+| Sharpe ratio (replications) | 1e-4 | Accounting for MC simulation variability |
+| Portfolio weights (MVO) | 1e-6 | Optimizer convergence tolerance |
+| Return series (daily) | 1e-8 | No excuse for arithmetic errors |
+| PnL replication | 1e-4 | Rounding in price data acceptable |

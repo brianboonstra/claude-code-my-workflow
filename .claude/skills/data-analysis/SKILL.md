@@ -1,6 +1,6 @@
 ---
 name: data-analysis
-description: End-to-end R data analysis workflow from exploration through regression to publication-ready tables and figures
+description: End-to-end data analysis workflow — R scripts for statistical analysis, or Python/Jupyter notebooks for course graphics and market data. Produces publication-ready tables and figures.
 disable-model-invocation: true
 argument-hint: "[dataset path or description of analysis goal]"
 allowed-tools: ["Read", "Grep", "Glob", "Write", "Edit", "Bash", "Task"]
@@ -8,91 +8,41 @@ allowed-tools: ["Read", "Grep", "Glob", "Write", "Edit", "Bash", "Task"]
 
 # Data Analysis Workflow
 
-Run an end-to-end data analysis in R: load, explore, analyze, and produce publication-ready output.
+Run an end-to-end data analysis in R or Python/Jupyter, producing publication-ready output.
 
-**Input:** `$ARGUMENTS` — a dataset path (e.g., `data/county_panel.csv`) or a description of the analysis goal (e.g., "regress wages on education with state fixed effects using CPS data").
+**Input:** `$ARGUMENTS` — a dataset path (e.g., `data/spreads.csv`) or a description of the analysis goal (e.g., "plot EWMA volatility cones for ES futures").
 
----
-
-## Constraints
-
-- **Follow R code conventions** in `.claude/rules/r-code-conventions.md`
-- **Save all scripts** to `scripts/R/` with descriptive names
-- **Save all outputs** (figures, tables, RDS) to `output/`
-- **Use `saveRDS()`** for every computed object — Quarto slides may need them
-- **Use project theme** for all figures (check for custom theme in `.claude/rules/`)
-- **Run r-reviewer** on the generated script before presenting results
+**Choose the appropriate path:**
+- **R path:** statistical analysis, regressions, panel data, portfolio math
+- **Python/Jupyter path:** course graphics, market data fetching, ML models, crypto data
 
 ---
 
-## Workflow Phases
+## Path A: R Analysis
 
-### Phase 1: Setup and Data Loading
+### Constraints
 
-1. Read `.claude/rules/r-code-conventions.md` for project standards
-2. Create R script with proper header (title, author, purpose, inputs, outputs)
-3. Load required packages at top (`library()`, never `require()`)
-4. Set seed once at top: `set.seed(42)`
-5. Load and inspect the dataset
+- Follow `.claude/rules/r-code-conventions.md` (palette, theme, finance pitfalls)
+- Save all scripts to `scripts/R/` with descriptive names
+- Save all outputs (figures, tables, RDS) to `output/`
+- Use `saveRDS()` for every computed object
+- Run `r-reviewer` on the generated script before presenting results
 
-### Phase 2: Exploratory Data Analysis
+### Phases
 
-Generate diagnostic outputs:
-- **Summary statistics:** `summary()`, missingness rates, variable types
-- **Distributions:** Histograms for key continuous variables
-- **Relationships:** Scatter plots, correlation matrices
-- **Time patterns:** If panel data, plot trends over time
-- **Group comparisons:** If treatment/control, compare pre-treatment means
+1. **Setup** — read conventions, create R script with header, `library()`, `set.seed(YYYYMMDD)`, `dir.create()`
+2. **EDA** — summary stats, distributions, time plots, group comparisons → `output/diagnostics/`
+3. **Main analysis** — regressions (`fixest` for panel, `lm`/`glm` for cross-section), clustered SEs (document why)
+4. **Output** — `modelsummary` tables (`.tex` + `.html`), `ggplot2` figures with `theme_finm`, `bg = "transparent"`, explicit dimensions
+5. **Save and review** — `saveRDS()` all objects, run `r-reviewer` agent, fix Critical/High issues
 
-Save all diagnostic figures to `output/diagnostics/`.
-
-### Phase 3: Main Analysis
-
-Based on the research question:
-- **Regression analysis:** Use `fixest` for panel data, `lm`/`glm` for cross-section
-- **Standard errors:** Cluster at the appropriate level (document why)
-- **Multiple specifications:** Start simple, progressively add controls
-- **Effect sizes:** Report standardized effects alongside raw coefficients
-
-### Phase 4: Publication-Ready Output
-
-**Tables:**
-- Use `modelsummary` for regression tables (preferred) or `stargazer`
-- Include all standard elements: coefficients, SEs, significance stars, N, R-squared
-- Export as `.tex` for LaTeX inclusion and `.html` for quick viewing
-
-**Figures:**
-- Use `ggplot2` with project theme
-- Set `bg = "transparent"` for Beamer compatibility
-- Include proper axis labels (sentence case, units)
-- Export with explicit dimensions: `ggsave(width = X, height = Y)`
-- Save as both `.pdf` and `.png`
-
-### Phase 5: Save and Review
-
-1. `saveRDS()` for all key objects (regression results, summary tables, processed data)
-2. Create `output/` subdirectories as needed with `dir.create(..., recursive = TRUE)`
-3. Run the r-reviewer agent on the generated script:
-
-```
-Delegate to the r-reviewer agent:
-"Review the script at scripts/R/[script_name].R"
-```
-
-4. Address any Critical or High issues from the review.
-
----
-
-## Script Structure
-
-Follow this template:
+### R Script Structure
 
 ```r
 # ============================================================
 # [Descriptive Title]
-# Author: [from project context]
 # Purpose: [What this script does]
-# Inputs: [Data files]
+# Inputs:  [Data files]
 # Outputs: [Figures, tables, RDS files]
 # ============================================================
 
@@ -101,32 +51,93 @@ library(tidyverse)
 library(fixest)
 library(modelsummary)
 
-set.seed(42)
+set.seed(20241015)  # YYYYMMDD format
 
 dir.create("output/analysis", recursive = TRUE, showWarnings = FALSE)
 
 # 1. Data Loading ----
-# [Load and clean data]
-
 # 2. Exploratory Analysis ----
-# [Summary stats, diagnostic plots]
-
 # 3. Main Analysis ----
-# [Regressions, estimation]
-
 # 4. Tables and Figures ----
-# [Publication-ready output]
-
 # 5. Export ----
-# [saveRDS for all objects, ggsave for all figures]
 ```
 
 ---
 
-## Important
+## Path B: Python / Jupyter Notebook (Course Graphics)
 
-- **Reproduce, don't guess.** If the user specifies a regression, run exactly that.
-- **Show your work.** Print summary statistics before jumping to regression.
-- **Check for issues.** Look for multicollinearity, outliers, perfect prediction.
+### Constraints
+
+- **New course graphics notebooks go in `tex/nb_tex_graphics/`** with mnemonic filenames
+  (e.g., `ewma_vol_cones_ES_futures.ipynb`, not `analysis.ipynb`)
+- **Python env:** `/Users/brian/6qts` conda environment
+- **API keys / secrets:** Use `BrianBoonstraPrivateKeys` from `~/python_startup_config.py` — never hardcode keys
+- **No absolute paths** — use relative paths or path construction from `__file__`
+- **Figures saved to disk** — not just displayed inline (use `fig.savefig(...)`)
+- **Notebook must run top-to-bottom** without manual intervention
+
+### Phases
+
+1. **Setup cell** — imports, load `python_startup_config.py` for keys, define output directory
+2. **Data loading cell(s)** — fetch or load data; show shape, dtypes, first rows
+3. **Analysis cell(s)** — computation; keep data and analysis separate
+4. **Visualization cell(s)** — create figures; save to `tex/nb_tex_graphics/` as both `.png` and `.pdf`
+5. **Execute and verify** — run notebook end-to-end using:
+   ```bash
+   cd /Users/brian/Library/Mobile\ Documents/com~apple~CloudDocs/pyprojects/tex33150
+   conda run -n 6qts jupyter nbconvert --to notebook --execute --inplace \
+       tex/nb_tex_graphics/your_notebook.ipynb
+   ```
+6. **Review** — run `py-reviewer` on the notebook
+
+### Notebook Structure
+
+```python
+# Cell 1: Setup
+import sys, os
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import matplotlib as mpl
+
+# Load secrets (API keys, etc.)
+exec(open(os.path.expanduser("~/python_startup_config.py")).read())
+# BrianBoonstraPrivateKeys is now available
+
+OUTPUT_DIR = "tex/nb_tex_graphics"
+os.makedirs(OUTPUT_DIR, exist_ok=True)
+
+# Figure style
+mpl.rcParams.update({
+    "figure.dpi": 150,
+    "font.size": 12,
+    "axes.titlesize": 13,
+    "axes.labelsize": 12,
+})
+NAVY   = "#1f4e79"
+GOLD   = "#c9a84c"
+GRAY   = "#525252"
+
+# Cell 2: Data loading (clearly separated from analysis)
+# ...
+
+# Cell 3: Analysis
+# ...
+
+# Cell 4: Figures — save to disk
+fig, ax = plt.subplots(figsize=(9, 5))
+# ... plotting code ...
+fig.savefig(f"{OUTPUT_DIR}/mnemonic_description.png", dpi=150, bbox_inches="tight")
+fig.savefig(f"{OUTPUT_DIR}/mnemonic_description.pdf", bbox_inches="tight")
+plt.show()
+```
+
+---
+
+## Important (Both Paths)
+
+- **No look-ahead.** Data at time `t` must not use information from `t+1` or later.
+- **Return convention must be stated.** Arithmetic or log? Daily? Annualized?
+- **Reproduce, don't guess.** If the user specifies a formula or chart style, implement exactly that.
+- **Show your work.** Print data shapes and summary stats before analysis.
 - **Use relative paths.** All paths relative to repository root.
-- **No hardcoded values.** Use variables for sample restrictions, date ranges, etc.

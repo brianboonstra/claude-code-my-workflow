@@ -32,8 +32,8 @@ Repeat
 ## I Just Execute When
 
 - Code fix is obvious (bug, pattern application)
-- Verification (tolerance checks, tests, compilation)
-- Documentation (logs, commits)
+- Verification (tolerance checks, compilation, notebook execution)
+- Documentation (logs, commits, session logs)
 - Plotting (per established standards)
 - Deployment (after you approve, I ship automatically)
 
@@ -48,26 +48,39 @@ Repeat
 
 ---
 
-## Non-Negotiables (Customize These)
+## Non-Negotiables
 
-<!-- Replace with YOUR project's locked-in preferences -->
+**LaTeX:**
+- Compile with XeLaTeX from `tex/` directory — never pdflatex
+- BIBINPUTS points to repo root (`BIBINPUTS=..:$BIBINPUTS bibtex`)
+- Never use `\pause`, `\onslide`, `\only`, `\uncover` in any slide file
 
-- [YOUR PATH CONVENTION] (e.g., `here::here()` for R, relative paths for LaTeX)
-- [YOUR SEED CONVENTION] (e.g., `set.seed()` once at top for stochastic code)
-- [YOUR FIGURE STANDARDS] (e.g., white bg, 300 DPI, custom theme)
-- [YOUR COLOR PALETTE] (e.g., institutional colors)
-- [YOUR TOLERANCE THRESHOLDS] (e.g., 1e-6 for point estimates)
+**R:**
+- `set.seed()` once at top, YYYYMMDD format
+- Relative paths only (from repo root)
+- Transparent figure backgrounds: `bg = "transparent"` in `ggsave()`
+- Sharpe annualization: `× sqrt(252)` daily, `× sqrt(52)` weekly
+- Document return convention on first use: arithmetic or log
+
+**Python / Jupyter:**
+- No API keys in code — use `BrianBoonstraPrivateKeys` from `~/python_startup_config.py`
+- Notebooks run top-to-bottom without manual intervention
+- New course graphics notebooks go in `tex/nb_tex_graphics/` with mnemonic names
+- Figures saved to disk (`.png` + `.pdf`), not just displayed inline
+- Conda env: `/Users/brian/6qts`
+
+**General:**
+- No look-ahead bias (signals use only data available at signal time)
+- Relative paths everywhere
 
 ---
 
 ## Preferences
 
-<!-- Fill in as you discover your working style -->
-
-**Visual:** [How you want figures/plots handled]
-**Reporting:** [Concise bullets? Detailed prose? Details on request?]
+**Reporting:** Concise bullets. Details on request.
 **Session logs:** Always (post-plan, incremental, end-of-session)
-**Replication:** [How strict? Flag near-misses?]
+**Visuals:** Neutral academic palette — navy `#1f4e79`, gold `#c9a84c`, gray `#525252`
+**Replication:** Flag near-misses; investigate before calling it a pass
 
 ---
 
