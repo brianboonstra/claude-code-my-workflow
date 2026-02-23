@@ -27,14 +27,14 @@ Two notebook populations with different quality tiers.
 ### Data Loading
 
 - Separate data loading cells from analysis cells
-- Print data shape, dtypes, and first rows after loading
+- Log data shape, dtypes, and first rows after loading
 - Document the data source in a markdown cell (vendor, date range, frequency)
 - If using `BrianBoonstraPrivateKeys`: load it at the top setup cell, not scattered through the notebook
 
 ```python
 # Correct: Load once at top
 exec(open(os.path.expanduser("~/python_startup_config.py")).read())
-api_key = BrianBoonstraPrivateKeys["my_vendor_key"]
+api_key = BrianBoonstraPrivateKeys["my_vendor_key"] or sometimes BrianBoonstraPrivateKeys["my_vendor_key"]["API]
 ```
 
 ### Figure Standards
@@ -83,7 +83,7 @@ Use mnemonic, descriptive names that identify the analysis and data:
 
 **Standard:** Health assessment, not publication quality.
 
-The `nb_qts_llm/` directory contains research notebooks accumulated over ~10 years. Not all work due to data vendor changes and API deprecations. Apply a **health** lens:
+The `nb_qts_llm/` directory contains research notebooks accumulated over ~10 years. Not all notebooks are working,  due to data vendor changes and API deprecations. Apply a **health** lens:
 
 ### Status Classification
 
@@ -98,7 +98,7 @@ The `nb_qts_llm/` directory contains research notebooks accumulated over ~10 yea
 - Does it have `DEPRECATED_` prefix already? If yes, record as deprecated and skip.
 - Do all imports resolve? Flag specific missing packages.
 - Does the data-fetching cell work? (Try with available credentials)
-- Are there obvious API/URL changes (quandl → nasdaq_data_link, etc.)?
+- Are there obvious API/URL changes (quandl → nasdaqdatalink, etc.)?
 - Is the analysis still pedagogically relevant to FINM 33150?
 
 ### Deprecation Protocol
@@ -128,9 +128,11 @@ When classifying as NEEDS-UPDATE:
 ## Shared Standards (Both Tiers)
 
 - No bare `except:` blocks — catch specific exceptions
-- Functions/classes have docstrings
+- Functions/classes usually do not use docstrings
 - Data loading clearly separated from analysis
 - No `import *` (use explicit imports)
+- All imports at top, no scattered imports
+- Absolute paths must refer to directories that exist on disk. Check with a shell command.
 - Long lines (>120 chars) are acceptable only in mathematical expressions with comments
 
 ## Code Quality Checklist (Tier 1)
@@ -138,14 +140,10 @@ When classifying as NEEDS-UPDATE:
 ```
 [ ] Runs top-to-bottom without manual intervention
 [ ] No hardcoded API keys (uses BrianBoonstraPrivateKeys)
-[ ] No absolute paths
-[ ] Figures saved to disk (png + pdf), then shown
-[ ] Output directory created programmatically
-[ ] Data source documented in markdown cell
-[ ] Return convention stated (arithmetic/log, daily/weekly)
+[ ] Absolute paths must refer to directories that exist on disk. Check with a shell command.
+[ ] Figures shown, and saved to disk only if in `tex/nb_tex_graphics/` or a save cell is placed there by the suer
+[ ] Output directory not created programmatically
 [ ] No look-ahead bias
-[ ] Sharpe annualization correct (× sqrt(252))
 [ ] All imports at top, no scattered imports
-[ ] Functions have docstrings
 [ ] Notebook output cells present (notebook has been executed)
 ```

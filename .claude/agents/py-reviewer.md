@@ -81,7 +81,7 @@ Classify as one of: `HEALTHY` / `NEEDS-UPDATE` / `DEPRECATE`
 5. Can the failure be fixed with < 1 hour of work? If yes: NEEDS-UPDATE. If no: DEPRECATE.
 
 **Common update patterns to recognize:**
-- `import quandl` → `import nasdaq_data_link as quandl` (or nasdaqdatalink)
+- `import quandl` → `import nasdaqdatalink` (or nasdaqdatalink).  
 - Old FRED/BLS API endpoints → check if URL has changed
 - `pandas_datareader` sources → many discontinued, check which ones
 - Databento/CME data: check if credentials in `BrianBoonstraPrivateKeys` exist
